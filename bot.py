@@ -36,16 +36,17 @@ def main():
         i = min(range(n), key=lambda k: (points[k][0] - x) ** 2 + (points[k][1] - y) ** 2)
 
         # Steer towards a point a little ahead.
-        target = points[(i + 4) % n]
+        target = points[(i + max(3, int(speed * 0.25))) % n]
         diff = wrap(math.atan2(target[1] - y, target[0] - x) - car["heading"])
         steer = max(-1.0, min(1.0, diff * 2))
 
-        lookup_distance = 60
+        lookup_distance = int(speed) * 3 + 30
+        print(lookup_distance, file=sys.stderr)
         lookup_points = lookup_distance // 5
         # How much does the track bend in the next ~60 m?
         bend = abs(wrap(direction(points[(i + (lookup_points // 2)) % n], points[(i + lookup_points) % n])
                         - direction(points[i], points[(i + lookup_points) % n])))
-        target_speed = 100 if bend < 0.15 else 15 if bend < 0.5 else 10
+        target_speed = min(70, max(12, 8.0 / max(0.05, bend)))
         throttle = 1 if speed < target_speed else -0.5
 
         # Boost works best at high speed: use it on straights.
